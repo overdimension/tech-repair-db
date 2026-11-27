@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- Підключення до PostgreSQL (за замовчуванням для локального запуску) -->
+        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/tech_repair</property>
+        <property name="hibernate.connection.username">repair_admin</property>
+        <property name="hibernate.connection.password">repair_pass</property>
+
+        <!-- Налаштування діалекту та логування SQL -->
+        <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Перевірка відповідності Entity та таблиць у БД -->
+        <property name="hibernate.hbm2ddl.auto">validate</property>
+
+        <!-- Реєстрація сутностей -->
+        <mapping class="ua.kpi.db.model.Client"/>
+        <mapping class="ua.kpi.db.model.Technician"/>
+        <mapping class="ua.kpi.db.model.PartCategory"/>
+        <mapping class="ua.kpi.db.model.Part"/>
+        <mapping class="ua.kpi.db.model.RepairOrder"/>
+        <mapping class="ua.kpi.db.model.OrderPart"/>
+    </session-factory>
+</hibernate-configuration>
