@@ -10,13 +10,41 @@ Backend-додаток для управління замовленнями на
 - **Тестування:** JUnit 5
 - **Контейнеризація:** Docker & Docker Compose
 
-## Структура проєкту (в розробці)
-- `migrations/` — SQL-скрипти створення схеми БД (3НФ), індексів та початкових даних
-- `src/main/java/ua/kpi/db/` — сутності Hibernate, репозиторії та сервіси бізнес-логіки
-- `src/test/java/ua/kpi/db/` — інтеграційні та модульні тести
-- `docs/` — документація схеми бази даних, архітектури та аналітичних запитів
+## Структура проєкту
+```text
+tech-repair-db/
+├── docker-compose.yml          # Конфігурація контейнерів PostgreSQL та додатку
+├── Dockerfile                  # Збірка Java-додатку
+├── pom.xml                     # Залежності Maven (Hibernate, PostgreSQL, JUnit 5)
+├── migrations/                 # SQL-скрипти ініціалізації схеми (3НФ) та демо-даних
+├── docs/
+│   ├── schema.md               # ER-діаграма та опис таблиць бази даних
+│   └── architecture.md         # Архітектура, транзакції та оптимістичне блокування
+└── src/
+    ├── main/java/ua/kpi/db/
+    │   ├── config/             # Налаштування Hibernate SessionFactory
+    │   ├── dto/                # Об'єкти передачі даних
+    │   ├── exception/          # Бізнес-винятки
+    │   ├── model/              # Hibernate Entities
+    │   ├── repository/         # Шар доступу до даних
+    │   └── service/            # Бізнес-логіка та транзакції
+    └── test/java/ua/kpi/db/    # Інтеграційні та модульні тести
+```
 
 ## Швидкий старт (PostgreSQL)
-Запуск бази даних у фоновому режимі:
+Запустити базу даних PostgreSQL у Docker:
 ```bash
 docker-compose up -d db
+```
+
+Запустити тести (автоматично використовують окрему базу tech_repair_test):
+```bash
+mvn test
+```
+
+Запустити конкретний тестовий клас:
+```bash
+mvn test -Dtest=RepairOrderServiceTest
+```
+
+**Примітка:** Якщо команда mvn не розпізнається в терміналі (Maven не додано в PATH), ви можете запустити тести через графічний інтерфейс Maven на правій бічній панелі IntelliJ IDEA: Lifecycle → test.
