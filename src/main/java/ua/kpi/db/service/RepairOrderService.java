@@ -44,8 +44,9 @@ public class RepairOrderService {
             throw new BusinessValidationException("Вартість робіт не може бути від'ємною");
         }
 
+        Session session = sessionFactory.openSession();
         Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
+        try {
             tx = session.beginTransaction();
 
             Client client = repository.findActiveClientById(session, clientId)
@@ -62,7 +63,6 @@ public class RepairOrderService {
 
             RepairOrder order = new RepairOrder(client, technician, deviceModel, issueDescription, laborCost);
             repository.saveOrder(session, order);
-            //flush потрібен, щоб order отримав згенерований БД id перед додаванням у зв'язуючу таблицю order_parts
             session.flush();
 
             if (partRequests != null) {
@@ -80,7 +80,6 @@ public class RepairOrderService {
                                         part.getName(), part.getStockQuantity(), req.quantity()));
                     }
 
-                    //Списуємо зі складу та фіксуємо позицію в замовленні
                     part.setStockQuantity(part.getStockQuantity() - req.quantity());
                     order.addPart(part, req.quantity());
                 }
@@ -93,6 +92,10 @@ public class RepairOrderService {
                 tx.rollback();
             }
             throw e;
+        } finally {
+            if (session.isOpen()) {
+                session.close();
+            }
         }
     }
 
@@ -101,8 +104,9 @@ public class RepairOrderService {
      * оптимістичним блокуванням (@Version) та поверненням запчастин при скасуванні.
      */
     public RepairOrder updateOrderStatus(int orderId, OrderStatus newStatus) {
+        Session session = sessionFactory.openSession();
         Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
+        try {
             tx = session.beginTransaction();
 
             RepairOrder order = repository.findActiveOrderById(session, orderId)
@@ -122,7 +126,6 @@ public class RepairOrderService {
             if (newStatus == OrderStatus.COMPLETED) {
                 order.setCompletedAt(OffsetDateTime.now());
             } else if (newStatus == OrderStatus.CANCELLED) {
-                //Повертаємо зарезервовані запчастини назад на склад
                 for (OrderPart op : order.getOrderParts()) {
                     Part part = op.getPart();
                     part.setStockQuantity(part.getStockQuantity() + op.getQuantity());
@@ -136,6 +139,10 @@ public class RepairOrderService {
                 tx.rollback();
             }
             throw e;
+        } finally {
+            if (session.isOpen()) {
+                session.close();
+            }
         }
     }
 
@@ -143,8 +150,9 @@ public class RepairOrderService {
      * Сценарій 3.1 (SOFT DELETE): М'яке видалення замовлення (архівація без втрати історії для звітів).
      */
     public void softDeleteOrder(int orderId) {
+        Session session = sessionFactory.openSession();
         Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
+        try {
             tx = session.beginTransaction();
 
             RepairOrder order = repository.findActiveOrderById(session, orderId)
@@ -161,6 +169,10 @@ public class RepairOrderService {
                 tx.rollback();
             }
             throw e;
+        } finally {
+            if (session.isOpen()) {
+                session.close();
+            }
         }
     }
 
@@ -168,8 +180,9 @@ public class RepairOrderService {
      * Сценарій 3.2 (HARD DELETE): Фізичне видалення скасованого замовлення з БД.
      */
     public void hardDeleteCancelledOrder(int orderId) {
+        Session session = sessionFactory.openSession();
         Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
+        try {
             tx = session.beginTransaction();
 
             RepairOrder order = session.get(RepairOrder.class, orderId);
@@ -188,6 +201,10 @@ public class RepairOrderService {
                 tx.rollback();
             }
             throw e;
+        } finally {
+            if (session.isOpen()) {
+                session.close();
+            }
         }
     }
 }
