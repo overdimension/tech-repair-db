@@ -7,7 +7,7 @@ RUN mvn package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/classes ./classes
-COPY --from=build /app/target/lib ./lib
+COPY --from=build /app/target/tech-repair-db-1.0-SNAPSHOT.jar app.jar
 
-CMD ["java", "-cp", "classes:lib/*", "ua.kpi.db.Main"]
+EXPOSE 8080
+CMD ["java", "-jar", "app.jar"]
